@@ -1,6 +1,6 @@
 function pHAS = FUSF_LoadHASPhantom(fullfilepath,Vhas)
 
-load([fullfilepath filesep 'ERFA8.mat']);
+%load([fullfilepath filesep 'ERFA8.mat']);
 
 c0 = 1500;
 rho0 = 1000;

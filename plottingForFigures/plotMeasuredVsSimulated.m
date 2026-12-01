@@ -7,9 +7,11 @@ acqTime = 3.456;
 n = length(kranionExports);
 cols = ceil(sqrt(n));
 rows = ceil(n / cols);
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports');
+%cd('/Users/zjohnson/Documents/MATLAB/KranionExports');
+%cd('/Volumes/My Passport/KranionExports/')
+cd('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/')
 
-for i = 1:length(kranionExports)
+for i = 7:7%length(kranionExports)
     KRXfil = kranionExports{i};
     cd(KRXfil);
     load('MRTIdata.mat');
@@ -76,6 +78,9 @@ for i = 1:length(kranionExports)
 
         all_maxSimTemps = [all_maxSimTemps; maxSimTemps(:)];
         all_deltaTemps = [all_deltaTemps; deltaTemps(:)];
+        if deltaTemps == -37
+            keyboard
+        end
     end
 
     % After your plotting commands inside the loop:
@@ -105,6 +110,8 @@ for i = 1:length(kranionExports)
     
     title(titles{i}, 'FontSize', 17);
 
+%    save(['/Volumes/Untitled/KranionExports/', KRXfil, '/MRTIdata_ZachSegmented.mat'],'all_deltaTemps');
+   save(['/Users/twebb/Library/CloudStorage/Box-Box/Kranion/', KRXfil, '/MRTIdata_ZachSegmented.mat'],'all_deltaTemps');
     cd('..');
 end
 end

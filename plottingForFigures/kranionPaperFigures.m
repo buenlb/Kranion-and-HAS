@@ -1,14 +1,17 @@
 %% Figure 1 (Modeling flow diagram - just the model)
 
 SonNum = 8;
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+%cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+cd('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/')
+cd('/Volumes/Untitled/KranionExports/')
 cd('Patient17');
 fullfilepath = dir;
 load(['SonicationDataMay23SwappedDiploeNewModl',num2str(SonNum)]);
 load(['SonicationParameters',num2str(SonNum)]);
 load('Modl.mat');
 pout = sum(pressar,4);
-Vhas = prepHAS_Model(Vhas,0,0,FocCTijk,0);
+pHAS = struct();
+Vhas = prepHAS_Model(Vhas,0,0,FocCTijk,0,pHAS);
 Foc_ijk = FocCTijk+1;
 [maxforplot, i] = max(temps(:));
 [xsim ysim zsim timeForFig] = ind2sub(size(temps), i);
@@ -66,7 +69,7 @@ setFigureProperties(fig_one,'modlFigure');
 %% Model with pressure
 fig_two = figure; % Added semicolon
 ax1 = axes(fig_two); % Create axes handle, not figure handle
-imgWithPressure(fliplr(flipud((Vhas(:,:,92)))), fliplr(((abs(pout(:,:,Foc_ijk(3)))))), '', ax1);
+imgWithPressure(fliplr(flipud((Vhas(:,:,92)))), fliplr(flipud((abs(pout(:,:,Foc_ijk(3)))))), '', ax1);
 setFigureProperties(fig_two,'modlWithPressureFigure');
 %% Model with tempature
 fig_three = figure;
@@ -92,21 +95,24 @@ title("MR thermometry")
 fname = 'modlWithPressureFig';
 setFigureProperties(fig_four,'MRThermometry');
 %% Tempature over time
-kranionExports = {'Patient17','Patient22','Patient24','Patient27','Patient28','Patient30','Patient31','Patient37','Patient39','Patient41'};
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
-cd(kranionExports{1});
-load('MRTIdata.mat')
-fig_five = figure;
-SonNum=7;
-load(['SonicationDataJul8',num2str(SonNum)]);
-plotTempOverTime(temps,tempsAll,timevec,SonNum,x,y);
-setFigureProperties(fig_five,'tempOverTime');
+% kranionExports = {'Patient17','Patient22','Patient24','Patient27','Patient28','Patient30','Patient31','Patient37','Patient39','Patient41'};
+% %cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+% cd('/Volumes/My Passport/KranionExports/')
+% cd(kranionExports{1});
+% load('MRTIdata.mat')
+% fig_five = figure;
+% SonNum=7;
+% load(['SonicationDataJul8',num2str(SonNum)]);
+% plotTempOverTime(temps,tempsAll,timevec,SonNum,x,y);
+% setFigureProperties(fig_five,'tempOverTime');
 
 
 %% Measured vs. simulated temps
 fig_six = figure;
-maxTempFile = 'maxTempsSimulationJul8.mat';
-tempOverTimeFile = 'SonicationDataJul8';
+% maxTempFile = 'maxTempsSimulationJul8.mat';
+% tempOverTimeFile = 'SonicationDataJul8';
+maxTempFile = 'TaylorMaxTempsSonicationSep7.mat';
+tempOverTimeFile = 'TaylorSonicationDataSep7';
 plotMeasuredVsSimulated(maxTempFile,tempOverTimeFile,3,3);
 %%
 picturewidth = 27; % set this parameter and keep it forever
@@ -179,7 +185,8 @@ ax2.YTick = y_ticks;
 
 % Third tile
 ax3 = nexttile(tile,3);
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+%cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+cd('/Volumes/My Passport/KranionExports/')
 cd('Patient17')
 load('MRTIdata.mat')
 load(['SonicationDataJul8',num2str(SonNum)]);
@@ -197,7 +204,8 @@ set(fig_three,'Units','centimeters','Position',[3 3 picturewidth hw_ratio*pictur
 pos = get(fig_three,'Position');
 set(fig_three,'PaperPositionMode','Auto','PaperUnits','centimeters','PaperSize',[pos(3), pos(4)]);
 %%
-cd('/Users/zjohnson/Documents/MATLAB/KranionFigures');
+%cd('/Users/zjohnson/Documents/MATLAB/KranionFigures');
+cd('/Volumes/My Passport/KranionExports/')
 fname = 'oneSonicationMRTIvsSim';
 print(fig_three,fname,'-dpdf','-painters','-fillpage');
 %%
@@ -262,7 +270,8 @@ set(fig_eight,'Units','centimeters','Position',[3 3 picturewidth hw_ratio*pictur
 pos = get(fig_eight,'Position');
 set(fig_eight,'PaperPositionMode','Auto','PaperUnits','centimeters','PaperSize',[pos(3), pos(4)]);
 %% transducer fig 
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+%cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
+cd('/Volumes/My Passport/KranionExports/')
 cd('Patient17');
 load('ERFA8.mat');
 %%

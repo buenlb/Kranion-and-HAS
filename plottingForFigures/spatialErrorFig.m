@@ -1,7 +1,9 @@
 kranionExports = {'Patient17','Patient22','Patient24','Patient27','Patient28','Patient30','Patient31','Patient37','Patient41'};
+% kranionExports = {'Patient22'};
 allMRFocs = {};
 %%
-cd('/Users/zjohnson/Documents/MATLAB/KranionExports/');
+%cd('/Users/zjohnson/Documents/MATLAB/KranionExports/');
+cd('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/')
 for i = 1:length(kranionExports)
     cd(kranionExports{i})
     xmlFile = 'model.xml'; % Specify the path to your XML file
@@ -33,11 +35,12 @@ for i = 1:length(kranionExports)
     
     
     clear mrFocsInHAS;
-    KRXpath = '/Users/zjohnson/Documents/MATLAB/KranionExports/';
+    KRXpath = '/Users/twebb/Library/CloudStorage/Box-Box/Kranion/';
     [mrFocsInHAS] = mrToHAS([kranionExports{i},'.krx'], KRXpath, attributeData);
     allMRFocs{i} = mrFocsInHAS;
     save('mrFocsInHAS.mat','mrFocsInHAS');
-    cd('/Users/zjohnson/Documents/MATLAB/KranionExports/');
+    %cd('/Users/zjohnson/Documents/MATLAB/KranionExports/');
+    cd('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/')
 end 
 
 %%
@@ -73,7 +76,8 @@ yticks(-4:1:4);
 grid on;
 
 % Change directory to data folder
-baseDir = '/Users/zjohnson/Documents/MATLAB/KranionExports/';
+%baseDir = '/Users/zjohnson/Documents/MATLAB/KranionExports/';
+baseDir = '/Users/twebb/Library/CloudStorage/Box-Box/Kranion/';
 cd(baseDir);
 
 % Store all points from all folders
@@ -87,17 +91,25 @@ for i = 1:length(kranionExports)
     for j = 1:length(allMRFocs{i})
         clear FocCTijk
         load(['SonicationParameters', num2str(j), '.mat'], 'FocCTijk');
-        load(['SonicationDataJul8', num2str(j), '.mat'], 'temps');
-        load('Modl.mat');
+        load(['SonicationData_TDW_PaperFinal', num2str(j), '.mat'], 'temps','timevec');
+        %load('Modl.mat');
+
+        % Select the most relevant time point
+        mrDt = 3.456;
+        timeOfInterest = mrDt*3;
+        [tDiff,tIdx] = min(abs(timevec-timeOfInterest));
+        curTemps = temps(:,:,60:100,tIdx);
 
         % Find max temperature index
-        [~, indexOfMax] = max(temps(:));
-        [x, y, z, t] = ind2sub(size(temps), indexOfMax);
+        [~, indexOfMax] = max(curTemps(:));
+        [x, y, z] = ind2sub(size(curTemps), indexOfMax);
         [xdim, ydim, ~, ~] = size(temps);
 
         % Compute relative coordinates for plotting
         xPlot = ceil(xdim/2) - (FocCTijk(1) - allMRFocs{i}{j}(1)) - x;
         yPlot = ceil(ydim/2) - (FocCTijk(2) - allMRFocs{i}{j}(2)) - y;
+
+        (FocCTijk(1) - allMRFocs{i}{j}(1))
 
         % Store the point
         allPlottedPoints = [allPlottedPoints; xPlot, yPlot];

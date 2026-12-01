@@ -23,7 +23,7 @@ mask = 0;
 
 %cd (path4)
 [ts] = find_dt_size(Vox, k_mm, rho_mm, sp_h, W);    % Find what time step to use in calculation 
-
+ts = ts/15
 % baseLine=round(10/ts);    % in number of time points
 % heating=round(TEdur/ts);     % Take from treatment Export
 % cooling=round(20/ts);
@@ -31,7 +31,8 @@ mask = 0;
 
 % totTimePnts=baseLine+heating+cooling;
 % power_vec=zeros(1,totTimePnts);
-timevec = 1:ts:timeDuration(end);
+
+timevec = timeDuration(1):ts:timeDuration(end);
 power_vec=interp1(timeDuration, power_acou, timevec);
 %power_vec(1,baseLine+1:baseLine+heating)=TEpower;   % Vector for when the power is on
 

@@ -2,7 +2,7 @@
 % compatable with HAS. 
 % 
 % @OUTPUTS
-%   loc: Matrix corresponding to the locations of transduce elements.
+%   loc: Matrix corresponding to the locations of transducer elements.
 %   Vhas: HAS model. 
 %   FocCTijk: Indicies of geometric focus of the transducer in the Model. 
 
@@ -15,13 +15,13 @@
 % June 28th, 2024
 
 
-function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
+function [loc, Vhas,NumSon, toKranion,RescaleIntercept,RescaleSlope] = loadKranionScene(KRXfile, KRXpath)
         KRXsubfolder = KRXfile(1:end-4);
    
         
         disp('Parsing KRX data.')
         
-        unzip([KRXpath KRXfile], KRXsubfolder);
+        unzip([KRXpath KRXfile], [KRXpath,KRXsubfolder]);
         cd([KRXpath KRXsubfolder]);
         
 
@@ -74,7 +74,23 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
         ori2 = orient+regexp(CTxml(orient:oriPlus),endF)-1;
         for i=1:length(ori1)
             Orient(i)=cell2mat(textscan(CTxml(ori1(i):ori2(i)),'%f'));
-        end; clear ori* startF endF Plus i ans FID
+        end; 
+        
+        % Extract RescaleIntercept
+        ri = strfind(CTxml,'"RescaleIntercept"');
+        riPlus = strfind(CTxml(ri:end),'</Attribute>'); riPlus = ri + riPlus(1);
+        ri1 = ri + regexp(CTxml(ri:riPlus), '-*\d*\.*\d*(?=</)') - 1;
+        ri2 = ri + regexp(CTxml(ri:riPlus), '</') - 1;
+        RescaleIntercept = cell2mat(textscan(CTxml(ri1:ri2), '%f'));
+
+        % Extract RescaleSlope
+        rs = strfind(CTxml,'"RescaleSlope"');
+        rsPlus = strfind(CTxml(rs:end),'</Attribute>'); rsPlus = rs + rsPlus(1);
+        rs1 = rs + regexp(CTxml(rs:rsPlus), '-*\d*\.*\d*(?=</)') - 1;
+        rs2 = rs + regexp(CTxml(rs:rsPlus), '</') - 1;
+        RescaleSlope = cell2mat(textscan(CTxml(rs1:rs2), '%f'));
+        
+        clear ori* startF endF Plus i ans FID
 
         % Extract MR transform matrix "mm"
         startF = '<m\d{2}>';
@@ -137,6 +153,7 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
                 0 0 0 1];       
         netRot = affine3d(Scale);
         Vhas = imwarp(B, netRot); 
+        
         %[xdim,ydim,zdim] = size(B);
         %Vhas = TriLinInterpV3(B,Scale^(-1),zeros(ceil(xdim*Spacing(1)),ceil(ydim*Spacing(2)),ceil(zdim*Spacing(3))));
         unTransform = inv(Scale);
@@ -152,9 +169,6 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
         NumSon = str2double(tokens{1}{1});
         
         for j = 0:(NumSon-1)
-            if isfile([[KRXpath KRXfile(1:end-4)] filesep ['SonicationParameters',num2str(j+1),'.mat']])
-               continue;
-            end
             SonNum = j;
             Sonication = struct([]);
             power = '(?<=power__w=")-?\d*.\d*';
@@ -177,11 +191,7 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
     
     %        %%%%%%% NOT NEEDED (because I have per-element phase) %%%%%%%% Sonication.FocusSteering = ; %FocusSteering
             Sonication.XTilt = regexp(Sonication.xml,xtilt,'match'); % First entry is the tilt for this sonication...remainder are nonsense.
-            try
-                Sonication.XTilt = str2double(Sonication.XTilt{1});
-            catch
-                Sonication.XTilt = (input('Enter xtilt>>'));
-            end
+            Sonication.XTilt = str2double(Sonication.XTilt{1});
             Sonication.Phase = regexp(Sonication.xml,phase,'match');
             Sonication.Amplitude = regexp(Sonication.xml,amplitude,'match');
             
@@ -191,6 +201,7 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
                 Sonication.Phase(:,2) = 1:1024;
                 Sonication.Amplitude(:,2) = 1:1024;
             catch 
+                keyboard
                 continue;
             end 
                 % end
@@ -202,7 +213,7 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
             z = 0:Size(3)-1; 
             z = z*Spacing(3);
             
-            [X,Y,Z] = meshgrid(x,y,z);
+            %[X,Y,Z] = meshgrid(x,y,z);
             
             fx = str2num(Sonication.NatFoc{1});
             fy = str2num(Sonication.NatFoc{2});
@@ -223,9 +234,12 @@ function [loc, Vhas,NumSon, toKranion] = loadKranionScene(KRXfile, KRXpath)
             yscal = y(1:length(Vhas(:,1,1)))/Scale(2,2);
             zscal = z(1:length(Vhas(1,1,:)))/Scale(3,3);
            
-            FocCTijk(1) = find(xscal > FocCT(1),1);
-            FocCTijk(2) = find(yscal > FocCT(2),1);
-            FocCTijk(3) = find(zscal > FocCT(3),1);
+            % FocCTijk(1) = find(xscal > FocCT(1),1);
+            % FocCTijk(2) = find(yscal > FocCT(2),1);
+            % FocCTijk(3) = find(zscal > FocCT(3),1);
+            [~,FocCTijk(1)] = min(abs(xscal-FocCT(1)));
+            [~,FocCTijk(2)] = min(abs(yscal-FocCT(2)));
+            [~,FocCTijk(3)] = min(abs(zscal-FocCT(3)));
 
             save(['SonicationParameters',num2str(j+1) ,'.mat'], 'FocCTijk','Sonication');
          

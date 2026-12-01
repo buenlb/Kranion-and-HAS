@@ -1,4 +1,4 @@
-function [Q_rel,pressar,phmat,AmpPhar,pHAS,pR] = runInsightecHAS_func2(fullfilepath, pHAS, Modl_in, pR)
+function [Q_rel,pressar,phmat,AmpPhar,pHAS,pR] = runInsightecHAS_func2(fullfilepath, pHAS, Modl_in, pR, ERFA)
 %   runInsightecHAS_func runs the HAS calculation on each of the 7 Insightec
 %   transducer sections
 %
@@ -7,7 +7,7 @@ function [Q_rel,pressar,phmat,AmpPhar,pHAS,pR] = runInsightecHAS_func2(fullfilep
 %
 % DLP: 12/11/20 changed to output final 1024 array of amplitudes and phases
 
-load([fullfilepath filesep 'ERFA8.mat']);
+%load([fullfilepath filesep 'ERFA8.mat']);
 
 % PhCoQ = questdlg('Phase Correction?', 'Correction', ...
 %     'No Correction', 'Insightec Correction', 'Test Correction', 'No Correction');
@@ -27,7 +27,7 @@ test = 0;
 PhCo = 2;
 
 Foc_ijk = pR.Foc_ijk;
-padVal = 0;
+padVal = 20;
 Modl_in = padarray(Modl_in,[ones(1,3)]*padVal,1);
 Foc_ijk = Foc_ijk + padVal;
 
@@ -78,16 +78,16 @@ for jXducerSection = 1:7
     %load ERFA file (jX)
     fname = fullfilepath; 
 
-    pERFA.perfa = perfa_seg{jXducerSection};
-    pERFA.fMHz = fMHz;
-    pERFA.Len = Len;
-    pERFA.sx = sx;
-    pERFA.R = R;
-    pERFA.isPA = isPA;
-    pERFA.ElemLoc = Seg(jXducerSection).ElemLoc_Polar;
-    pERFA.dxp = dxp;
-    pERFA.dyp = dyp;
-    pERFA.relem = relem;
+    pERFA.perfa = ERFA.perfa_seg{jXducerSection};
+    pERFA.fMHz = ERFA.fMHz;
+    pERFA.Len = ERFA.Len;
+    pERFA.sx = ERFA.sx;
+    pERFA.R = ERFA.R;
+    pERFA.isPA = ERFA.isPA;
+    pERFA.ElemLoc = ERFA.Seg(jXducerSection).ElemLoc_Polar;
+    pERFA.dxp = ERFA.dxp;
+    pERFA.dyp = ERFA.dyp;
+    pERFA.relem = ERFA.relem;
     
     % Transducer power for sector
     if jXducerSection == 1
@@ -105,10 +105,17 @@ for jXducerSection = 1:7
     pR.jXducerSection = jXducerSection;
     pR.Pr = Pr;       
     
-    TH_rot = -rad2deg(TH_rotation);
-    PHI_rot = -rad2deg(PHI_rotation);
+    TH_rot = -rad2deg(ERFA.TH_rotation);
+    PHI_rot = -rad2deg(ERFA.PHI_rotation);
     
-    Modl = prepHAS_Model(Modl_in,PHI_rot(jXducerSection), -TH_rot(jXducerSection),Foc_ijk,-pHAS.xtilt);
+    Modl = prepHAS_Model(Modl_in,PHI_rot(jXducerSection), -TH_rot(jXducerSection),Foc_ijk,-pHAS.xtilt,pHAS);
+
+    % Check that, after rotation, the model is all water on the first face
+    % TDW 9/7/2026
+    frontFace = squeeze(Modl(:,:,1));
+    if length(unique(frontFace(:))) > 1 || Modl(1,1,1)~= 1
+        error('After rotation, some of the CT information was lost. You need to increase padVal!')
+    end
 
     %run HAS-nogui
     if(PhCo == 3)
@@ -176,7 +183,7 @@ for jXducerSection = 1:7
             pressure2 = pressure2 + pout2;
         end 
     end
-
+    
     pressar(:,:,:,jXducerSection) = pout;
     
     if(PhCo == 3)
@@ -206,8 +213,11 @@ if test ==1
     plotPhCo; 
 end
 %Q_rel=abs((pressure.*conj(pressure)).*absmodl_modl./Z_modl);        %Note the absmodl should be pressure attenuation DLP 10/12/20
-Modl_Q = prepHAS_Model(Modl_in,0, 0,Foc_ijk,-pHAS.xtilt);
+Modl_Q = prepHAS_Model(Modl_in,0, 0,Foc_ijk,-pHAS.xtilt,pHAS);
 Q_rel=abs((pressure.*conj(pressure)).*a_abs(Modl_Q)*1e2*pERFA.fMHz./Z_modl);        %DLP 1/17/22 no need for absmodl_modl for just one use. save some memory
 %Q_rel=abs((pressure.*absmodl_modl.*conj(pressure.*absmodl_modl))./Z_modl);        %Note the absmodl should be pressure attenuation DLP 10/12/20
 
+% Reset size of Modl, pressar, Q to the original size TDW 9/7/2026
+Q_rel = Q_rel(padVal+1:end-padVal,padVal+1:end-padVal,padVal+1:end-padVal);
+pressar = pressar(padVal+1:end-padVal,padVal+1:end-padVal,padVal+1:end-padVal,:);
 end

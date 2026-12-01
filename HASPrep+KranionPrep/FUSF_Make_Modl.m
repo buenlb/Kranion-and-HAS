@@ -16,10 +16,10 @@ function Modl = FUSF_Make_Modl(Vhas,fullfilepath)
     %% Segment CT volume into bone, diploe, brain, fat, and water volumes
    
     % Assign tissue types to CT value ranges
-    thrsh_bone = 2000; % Utah: 1000;
-    thrsh_diploe = 1550; % Utah: 200;
-    thrsh_brain = 1000; % Utah: -20;
-    thrsh_fat = 800; % Utah: -200;
+    thrsh_bone = 1200; % Utah: 1000;
+    thrsh_diploe = 200; % Utah: 200;
+    thrsh_brain = -20; % Utah: -20;
+    thrsh_fat = -200; % Utah: -200;
    
     % Threshold volume
     mskbone = Vhas >= thrsh_bone;

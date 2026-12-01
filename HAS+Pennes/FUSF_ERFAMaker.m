@@ -70,7 +70,7 @@ function FUSF_ERFAMaker(Seg,TH_rotation,PHI_rotation,fullarray,fullfilepath)
         kmax = imax;
         R = 0.1500;
         relem = 0.0055;
-        d = 0.0532;
+        d = 0.034; % Changed from 0.0535 because some models were too large. TDW 9/4/2026
         Lv = 0.1882;
         Lh = Lv;
         lmax = 401;
