@@ -8,11 +8,12 @@
 % 
 % @OUTPUTS
 %   Modl: Segmented HAS model. 
+%   pHAS: pHAS struct with threshold values.
 % 
 %   Zach Johnson and Matt Eames
 %   June 19th, 2024 
 
-function Modl = FUSF_Make_Modl(Vhas,fullfilepath)
+function [Modl,pHAS] = FUSF_Make_Modl(Vhas,fullfilepath)
     %% Segment CT volume into bone, diploe, brain, fat, and water volumes
    
     % Assign tissue types to CT value ranges
@@ -45,6 +46,7 @@ function Modl = FUSF_Make_Modl(Vhas,fullfilepath)
     %% Update Modl and save
     Modl = new_Modl;
 
+    pHAS = struct('thrsh_bone',thrsh_bone,'thrsh_diploe',thrsh_diploe,'thrsh_brain',thrsh_brain,'thrsh_fat',thrsh_fat);
 
 end
 

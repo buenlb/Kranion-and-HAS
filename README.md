@@ -32,6 +32,22 @@ Begin by running FUSF_HAS_Prep.m on your Kranion export file.
 
 For batch processing, use FUSF_HAS_Prep_loop.m to iterate over multiple exports.
 
+Workflow: Kranion to HAS
+
+1. Import the treatment export into Kranion.
+
+2. Filter the CT.
+
+3. Work around a Kranion bug before saving:
+
+   - Go to the Transducer menu.
+   - Select the button that says "Transducer from Export".
+   - Change it to "Transducer Info/generic transducer geometry.ini".
+   - Change it back to "Transducer from Export" again.
+   - Return to the File menu, click Save, and save the .krx file in the folder you want.
+
+4. Run FUSF_HAS_Prep.m. When the file dialog opens, select the .krx file you just saved.
+
 Authors
 
 Taylor Webb, Zach Johnson, Dennis L. Parker, and Matthew Eames

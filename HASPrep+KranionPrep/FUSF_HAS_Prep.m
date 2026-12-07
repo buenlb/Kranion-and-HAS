@@ -34,7 +34,7 @@ fullfilepath=[KRXpath KRXfile(1:end-4)];
 ctinxd = Vhas*RS+RI;
 
 %% Create tissue segmentation and 'phantom' model for HAS
-Vhas = FUSF_Make_Modl(Vhas*RS+RI, fullfilepath);
+[Vhas,pHAS] = FUSF_Make_Modl(Vhas*RS+RI, fullfilepath);
 
 %% ERFA Process, skip if saved already
 if isfile([fullfilepath filesep 'ERFA8.mat']) || 0
@@ -43,11 +43,13 @@ if isfile([fullfilepath filesep 'ERFA8.mat']) || 0
     ERFA  = load('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/ERFA8.mat');
     disp('ERFA8.mat file finished loading');
 else
+    Params = setInsightecERFA_Params();
     [Seg, TH_rotation, PHI_rotation] = segmentTransducerElements_taylor(loc);
-    FUSF_ERFAMaker(Seg,TH_rotation,PHI_rotation,loc,fullfilepath);
+    FUSF_ERFAMaker(Params,Seg,TH_rotation,PHI_rotation,loc,fullfilepath);
+    ERFA = load(Params.sName);
 end
 
-[pHAS] = FUSF_LoadHASphantom(fullfilepath,Vhas);
+[pHAS] = FUSF_LoadHASphantom(fullfilepath,Vhas,pHAS);
 pHAS.ctinxd = ctinxd;
 load([fullfilepath filesep 'SonicationParameters1.mat']);
 Vhas = cleanHASModel(Vhas,FocCTijk(3));
@@ -84,11 +86,11 @@ for i = firstSon:NumSon
     % loopThrougVolume(Modlinxd,3,[1,7])
     
     %% acoustic properties set here for ease of access
-    labels =     {'Water', 'Blank',  'Fat',    'Skin',  'Brain',  'Cortical', 'Medullary'};
-    pHAS.rho =   [1000,     0,        911,      1109,    1046,     1908,       1178]; 
-    pHAS.c =     [1500,     0,        1440.2,   1624,    1546.3,   3514.9,     2117.5,]; 
-    pHAS.a =     [0,        0,        0.044,    0.21,    0.068,    0.5455,     2.136]/0.65;   
-    pHAS.a_abs = [0,        0,        0.044,    0.21,    0.0395,   0.5455,     0.47]/0.65;
+    labels =     {'Water', 'Blank',  'Fat',    'Not Used',  'Brain',  'Cortical', 'Medullary'};
+    pHAS.rho =   [1000,     0,        911,      1109,        1046,     1908,       1178]; 
+    pHAS.c =     [1500,     0,        1440.2,   1624,        1546.3,   3514.9,     2117.5,]; 
+    pHAS.a =     [0,        0,        0.044,    0.21,        0.068,    0.5455,     2.136]/0.65;   
+    pHAS.a_abs = [0,        0,        0.044,    0.21,        0.0395,   0.5455,     0.47]/0.65;
 
     % pHAS.rho =   [1000,     0,        911,      1109,    1046,     1908,       1178]; 
     % pHAS.c =     [1500,     0,        1440.2,   1624,    1546.3,   3514.9,     2117.5,]; 
@@ -167,15 +169,15 @@ for i = firstSon:NumSon
     plotFocusPanels(ctinxd, Vhas, pressar, power_acou, FocCTijk, pHAS);
 
     %% Run Pennes, convert to Kranion coordinate space, save outputs
-    %pout = sum(pressar,4);
-    %cd(fullfilepath)
-    %load("CT_Volume.mat",'unTransform');
-    %load("CT_Volume.mat",'Size');
-    %pressureInKranion = SaveToKranion(pout,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'pressure');
-    %Q_relInKranion = SaveToKranion(Q_rel,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'Q_rel');
-    %[maxTempValue, index] = max(temps(:));
-    %[~,~,~,t] = ind2sub(size(temps), index);
-    %tempInKranion = SaveToKranion(temps(:,:,:,t),pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'temp');
+    pout = sum(pressar,4);
+    cd(fullfilepath)
+    load("CT_Volume.mat",'unTransform');
+    load("CT_Volume.mat",'Size');
+    pressureInKranion = SaveToKranion(pout,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'pressure');
+    Q_relInKranion = SaveToKranion(Q_rel,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'Q_rel');
+    [maxTempValue, index] = max(temps(:));
+    [~,~,~,t] = ind2sub(size(temps), index);
+    tempInKranion = SaveToKranion(temps(:,:,:,t),pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'temp');
     %save(['SonicationData',num2str(i),'.mat'],'temps', 'timevec');
 end
 save('TaylorMaxTempsSonicationSep7','maxTempsSimulation','pHAS')
