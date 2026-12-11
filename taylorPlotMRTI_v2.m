@@ -45,7 +45,7 @@ function taylorPlotMRTI_v2(x, y, ax, opts)
     end
 
     colors = parula(15);
-    lims = [0 40];
+    lims = [0 35];
 
     hold(ax, 'on');
     plot(ax, lims, lims, 'k-', 'LineWidth', 1);
@@ -74,6 +74,6 @@ function taylorPlotMRTI_v2(x, y, ax, opts)
         title(ax, char(opts.Title), 'Interpreter', 'latex', 'FontSize', 17, 'FontWeight', 'normal');
     end
     if ~isnan(opts.SDR)
-        text(ax, 1, 37.5, sprintf('SDR = %.2f', opts.SDR), 'Interpreter', 'latex', 'FontSize', 13);
+        text(ax, 1, 32.5, sprintf('SDR = %.2f', opts.SDR), 'Interpreter', 'latex', 'FontSize', 13);
     end
 end

@@ -3,7 +3,7 @@
 SonNum = 8;
 %cd('/Users/zjohnson/Documents/MATLAB/KranionExports')
 cd('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/')
-cd('/Volumes/Untitled/KranionExports/')
+%cd('/Volumes/Untitled/KranionExports/')
 cd('Patient17');
 fullfilepath = dir;
 load(['SonicationDataMay23SwappedDiploeNewModl',num2str(SonNum)]);
@@ -76,7 +76,7 @@ fig_three = figure;
 imgWithTemp(fliplr(flipud(Vhas(:,:,92))),fliplr(flipud(sliceTemps(:,:,Foc_ijk(3)))));
 setFigureProperties(fig_three,'modlWithTempFigure');
 %% MR thermometry
-[maxT,tempsAll,t,x,y] = getThermometryInfo('/System/Volumes/Data/v/raid10/human_data/IRB00121352_InsightecET/000017/20190306092122MR/Analysis/4208-2019-03-06-09-25-52',17);
+[maxT,tempsAll,t,x,y] = getThermometryInfo('/ceph/hifu/human_data/IRB00121352_InsightecET/000017/20190306092122MR/Analysis/4208-2019-03-06-09-25-52',17);
 %%
 fig_four = figure;
 thermometry = permute(tempsAll{SonNum}(:,:,t{SonNum}),[2,1,3]); %so

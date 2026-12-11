@@ -34,13 +34,12 @@ fullfilepath=[KRXpath KRXfile(1:end-4)];
 ctinxd = Vhas*RS+RI;
 
 %% Create tissue segmentation and 'phantom' model for HAS
-[Vhas,pHAS] = FUSF_Make_Modl(Vhas*RS+RI, fullfilepath);
+[Vhas] = FUSF_Make_Modl(Vhas*RS+RI, fullfilepath);
 
 %% ERFA Process, skip if saved already
-if isfile([fullfilepath filesep 'ERFA8.mat']) || 0
+if isfile([fullfilepath filesep 'ERFA8.mat'])
     disp('ERFA8.mat file found, skipping computations...')
-    %load([fullfilepath filesep 'ERFA8.mat'])
-    ERFA  = load('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/ERFA8.mat');
+    ERFA = load([fullfilepath filesep 'ERFA8.mat']);
     disp('ERFA8.mat file finished loading');
 else
     Params = setInsightecERFA_Params();
@@ -49,7 +48,7 @@ else
     ERFA = load(Params.sName);
 end
 
-[pHAS] = FUSF_LoadHASphantom(fullfilepath,Vhas,pHAS);
+[pHAS] = FUSF_LoadHASphantom(fullfilepath,Vhas);
 pHAS.ctinxd = ctinxd;
 load([fullfilepath filesep 'SonicationParameters1.mat']);
 Vhas = cleanHASModel(Vhas,FocCTijk(3));
@@ -144,8 +143,9 @@ for i = firstSon:NumSon
     maxTempsSimulation{i} = max(temps(:));
     drawnow
 
+    mrDynamic = 3; % Dynamic 1 is the baseline.
     mrDt = 3.456;
-    timeOfInterest = mrDt*3;
+    timeOfInterest = mrDynamic*mrDt-3*mrDt/2;
     [tDiff,tIdx] = min(abs(timevec-timeOfInterest));
 
     mrComparisonT = temps(:,:,:,tIdx);
@@ -159,25 +159,26 @@ for i = firstSon:NumSon
         mrComparisonT = nan;
     end
     if ~exist('sonNo','var')
-        sonResults(i) = struct('maxP_prescaling',max(abs(P(:))),'maxP',max(abs(P(:))*sqrt(max(power_acou))),'maxT',temps,'simVsMriT',max(mrComparisonT(:)));
+        sonResults(i) = struct('maxP_prescaling',max(abs(P(:))),'maxP',max(abs(P(:))*sqrt(max(power_acou))),'maxT',temps,'simVsMriT',max(mrComparisonT(:)),'MRDynamic',mrDynamic);
     else
         sonResults = struct('maxP_prescaling',max(abs(P(:))),'maxP',max(abs(P(:))*sqrt(max(power_acou))),'maxT',temps,'pTot',pTot,'Vhas',Modlinxd,'foc',FocCTijk,'ct',ctinxd,'simVsMriT',max(mrComparisonT(:)));
     end
 
+    figure4
     save(['SonicationData_TDW_PaperFinal',num2str(i),'.mat'],'temps', 'timevec');
 
-    plotFocusPanels(ctinxd, Vhas, pressar, power_acou, FocCTijk, pHAS);
+%    plotFocusPanels(ctinxd, Vhas, pressar, power_acou, FocCTijk, pHAS);
 
     %% Run Pennes, convert to Kranion coordinate space, save outputs
-    pout = sum(pressar,4);
-    cd(fullfilepath)
-    load("CT_Volume.mat",'unTransform');
-    load("CT_Volume.mat",'Size');
-    pressureInKranion = SaveToKranion(pout,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'pressure');
-    Q_relInKranion = SaveToKranion(Q_rel,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'Q_rel');
-    [maxTempValue, index] = max(temps(:));
-    [~,~,~,t] = ind2sub(size(temps), index);
-    tempInKranion = SaveToKranion(temps(:,:,:,t),pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'temp');
+    % pout = sum(pressar,4);
+    % cd(fullfilepath)
+    % load("CT_Volume.mat",'unTransform');
+    % load("CT_Volume.mat",'Size');
+    % pressureInKranion = SaveToKranion(pout,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'pressure');
+    % Q_relInKranion = SaveToKranion(Q_rel,pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'Q_rel');
+    % [maxTempValue, index] = max(temps(:));
+    % [~,~,~,t] = ind2sub(size(temps), index);
+    % tempInKranion = SaveToKranion(temps(:,:,:,t),pR.Foc_ijk,pHAS.xtilt,unTransform,Size(3),KRXfile,toKranion, 'temp');
     %save(['SonicationData',num2str(i),'.mat'],'temps', 'timevec');
 end
 save('TaylorMaxTempsSonicationSep7','maxTempsSimulation','pHAS')
