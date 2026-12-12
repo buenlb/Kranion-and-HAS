@@ -23,7 +23,7 @@ errs = {};
 
 h = figure;
 %%
-for ii = 4:length(patients)
+for ii = 1:length(patients)
     disp(['******** PATIENT ', num2str(ii) , ' ************'])
     
     if exist('sonicationOfInterest','var')

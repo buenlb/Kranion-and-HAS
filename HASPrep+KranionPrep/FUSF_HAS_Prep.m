@@ -20,6 +20,13 @@
 %   Q_rel: Q pressure pattern in Kranion coordinate space
 %   pressar: Pressure in Kranion coordinate space
 %   temps: Predicted tempature feild in Kranion coordinate space
+%   sonResults: Array of structs (one for each sonication) with 3 fields:
+%       maxP: Pressure at focus in MPa
+%       simVsMriT: Simulated temperature at the 3rd MR dynamic (baseline
+%        counts as the first so 2nd dynamic with temperature). You can
+%        change which dynamic with the variable mrDynamic.
+%       MRDynamic: The MR dynamic used to select the timepoint for the
+%         temperature.
 %
 %
 %   Taylor Webb, Zach Johnson, Dennis Parker, and Matt Eames
@@ -39,7 +46,9 @@ ctinxd = Vhas*RS+RI; % Rescale CT to HU
 %% Create tissue segmentation and 'phantom' model for HAS.
 % Settings for thresholds that determine tissue assignments, and the
 % thermal and acoustic properties assigned to each tissue type are in this
-% function
+% function. Note that this is not yet in its final position for simulation. 
+% The function prepHAS_Model is called with the sonication-specific x-tilt 
+% and geometric focus to align the model for each sonication. 
 [Vhas,pHAS] = FUSF_Make_Modl(Vhas*RS+RI, fullfilepath);
 pHAS.ctinxd = ctinxd; % Save the correctly scaled CT in the pHAS struct
 
@@ -48,10 +57,9 @@ pHAS.ctinxd = ctinxd; % Save the correctly scaled CT in the pHAS struct
 % a new one based on the transducer properties within the export. If you
 % know that each patient has the same transducer, this step can be modified
 % to only run once for all patients.
-if isfile([fullfilepath filesep 'ERFA8.mat']) || 1
+if isfile([fullfilepath filesep 'ERFA8.mat'])
     disp('ERFA8.mat file found, skipping computations...')
-    ERFA = load('/Users/twebb/Library/CloudStorage/Box-Box/Kranion/ERFA8.mat');
-    % ERFA = load([fullfilepath filesep 'ERFA8.mat']);
+    ERFA = load([fullfilepath filesep 'ERFA8.mat']);
     disp('ERFA8.mat file finished loading');
 else
     Params = setInsightecERFA_Params();
@@ -72,9 +80,8 @@ FocCTijk = sn1.FocCTijk;
 % export.
 Vhas = cleanHASModel(Vhas,FocCTijk(3));
 
-maxTempsSimulation = {};
-
-for i = 7:NumSon
+sonResults = struct('maxP',[],'simVsMriT',[],'MRDynamic',[]);
+for i = 1:NumSon
     disp(['Simulating Sonication #',num2str(i)]);
 
     %% Load the properties of the current sonication
@@ -93,8 +100,7 @@ for i = 7:NumSon
     pR.Foc_ijk = FocCTijk;
 
     %% Run the acoustic simulation
-    Modlinxd = prepHAS_Model(Vhas,0,0,pR.Foc_ijk,pHAS.xtilt,pHAS);    
-    [Q_rel,pressar,phmat,AmpPhar,pHAS,pR] = runInsightecHAS_func2(fullfilepath, pHAS, Vhas, pR, ERFA);
+    [Q_rel,pressar,~,~,pHAS,~] = runInsightecHAS_func2(fullfilepath, pHAS, Vhas, pR, ERFA);
 
     %% The thermal simulation
     % A fully accurate thermal simulation requires detailed knowledge of
@@ -145,24 +151,10 @@ for i = 7:NumSon
     mrDynamic = 3; % Desired MR time point for comparison. Dynamic 1 is the baseline.
     mrDt = 3.456; % Time for each MR dynamic at the U of Utah
     timeOfInterest = mrDynamic*mrDt-3*mrDt/2;
-    [tDiff,tIdx] = min(abs(timevec-timeOfInterest));
+    [~,tIdx] = min(abs(timevec-timeOfInterest));
 
     mrComparisonT = temps(:,:,:,tIdx);
-    if isempty(max(mrComparisonT(:)))
-        mrComparisonT = nan;
-        keyboard
-    end
-    if tDiff>0.1
-        mrComparisonT = nan;
-        keyboard
-    end
-    if sum(timevec<0)
-        mrComparisonT = nan;
-        keyboard
-    end
     sonResults(i) = struct('maxP',focalP,'simVsMriT',max(mrComparisonT(:)),'MRDynamic',mrDynamic);
-    
-    figure4
 end
 end
 
