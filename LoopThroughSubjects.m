@@ -33,7 +33,6 @@ for ii = 4:length(patients)
     end
     
     patientResults{ii} = result;
-    result.maxP_prescaling
 
     %% Load MR for the same subject
     mrti = load([pth,patients{ii}(1:9),'/MRTIdata.mat']);

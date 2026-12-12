@@ -46,7 +46,14 @@ function [Modl,pHAS] = FUSF_Make_Modl(Vhas,fullfilepath)
     %% Update Modl and save
     Modl = new_Modl;
 
-    pHAS = struct('thrsh_bone',thrsh_bone,'thrsh_diploe',thrsh_diploe,'thrsh_brain',thrsh_brain,'thrsh_fat',thrsh_fat);
+    %% Create pHAS struct.
+    % Sets tissue properties and other parameters used by HAS.
+    pHAS = FUSF_LoadHASphantom(fullfilepath,Vhas);
+    
+    pHAS.thrsh_bone = thrsh_bone; % Utah: 1000;
+    pHAS.thrsh_diploe = thrsh_diploe; % Utah: 200;
+    pHAS.thrsh_brain = thrsh_brain; % Utah: -20;
+    pHAS.thrsh_fat = thrsh_fat; % Utah: -200;
 
 end
 
