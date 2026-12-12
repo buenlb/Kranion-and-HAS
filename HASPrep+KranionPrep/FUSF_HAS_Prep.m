@@ -38,7 +38,7 @@ function [Q_rel,pressar,temps,sonResults] = FUSF_HAS_Prep(KRXfile, KRXpath)
 if ~exist('KRXfile','var')
     [KRXfile, KRXpath] = uigetfile('*.krx');
 end
-[loc, Vhas, NumSon, toKranion, RI, RS] = loadKranionScene(KRXfile, KRXpath);
+[loc, Vhas, NumSon, ~, RI, RS] = loadKranionScene(KRXfile, KRXpath);
 fullfilepath=[KRXpath KRXfile(1:end-4)];
 
 ctinxd = Vhas*RS+RI; % Rescale CT to HU
